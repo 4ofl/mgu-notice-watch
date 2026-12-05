@@ -1,0 +1,6 @@
+**
+!Dockerfile
+!requirements.txt
+!notice_watch/
+notice_watch/**
+!notice_watch/*.py

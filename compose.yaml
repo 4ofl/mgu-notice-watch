@@ -1,0 +1,47 @@
+services:
+  watcher:
+    image: ${WATCHER_IMAGE:-mgu-notice-watch:local}
+    restart: unless-stopped
+    init: true
+    environment:
+      DRY_RUN: ${DRY_RUN:-true}
+      POLL_INTERVAL_SECONDS: ${POLL_INTERVAL_SECONDS:-300}
+      ARCHIVE_PAGES: ${ARCHIVE_PAGES:-2}
+      SOURCE_TIMEOUT_SECONDS: ${SOURCE_TIMEOUT_SECONDS:-15}
+      ALERT_FILTER_REGEX: ${ALERT_FILTER_REGEX:-}
+      STATE_DB: /data/notices.sqlite3
+      WAHA_BASE_URL: http://waha:3000
+      WAHA_API_KEY: ${WAHA_API_KEY:-}
+      WAHA_SESSION: ${WAHA_SESSION:-default}
+      WAHA_TIMEOUT_SECONDS: ${WAHA_TIMEOUT_SECONDS:-15}
+      WHATSAPP_CHAT_ID: ${WHATSAPP_CHAT_ID:-}
+      WHATSAPP_GROUP_ID: ${WHATSAPP_GROUP_ID:-}
+      WHATSAPP_ENABLED: ${WHATSAPP_ENABLED:-true}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      DISCORD_TIMEOUT_SECONDS: ${DISCORD_TIMEOUT_SECONDS:-15}
+      DISCORD_PROFILE_OVERRIDES: ${DISCORD_PROFILE_OVERRIDES:-}
+      DISCORD_STATUS_MENTION_USER_ID: ${DISCORD_STATUS_MENTION_USER_ID:-}
+    volumes:
+      - watcher-state:/data
+
+  waha:
+    image: ${WAHA_IMAGE:-devlikeapro/waha:latest}
+    profiles: [whatsapp]
+    restart: unless-stopped
+    init: true
+    environment:
+      WAHA_API_KEY: ${WAHA_API_KEY:-}
+      WAHA_DASHBOARD_ENABLED: "true"
+      WAHA_DASHBOARD_USERNAME: ${WAHA_DASHBOARD_USERNAME:-waha}
+      WAHA_DASHBOARD_PASSWORD: ${WAHA_DASHBOARD_PASSWORD:-}
+      WHATSAPP_SWAGGER_ENABLED: "false"
+      WHATSAPP_DEFAULT_ENGINE: GOWS
+      WAHA_RESTART_ALL_SESSIONS: "true"
+    ports:
+      - "127.0.0.1:${WAHA_LOOPBACK_PORT:-3000}:3000"
+    volumes:
+      - waha-sessions:/app/.sessions
+
+volumes:
+  watcher-state:
+  waha-sessions:
