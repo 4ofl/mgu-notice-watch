@@ -49,6 +49,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       packages: write
     steps:
       - uses: actions/download-artifact@v8
@@ -62,5 +63,5 @@ jobs:
           docker load --input watcher.tar.gz
           docker tag mgu-notice-watch:ci "$image"
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          docker push "$image"
+          docker push --platform linux/amd64 "$image"
           printf 'Image: `%s`\n' "$image" >> "$GITHUB_STEP_SUMMARY"
